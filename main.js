@@ -1,4 +1,3 @@
-document.getElementById('y').textContent=new Date().getFullYear();
 document.getElementById('f').addEventListener('submit',function(e){
   e.preventDefault();
   var t='السلام عليكم، أنا '+n.value+'. بدور على: '+p.value+(m.value?('\n'+m.value):'');
