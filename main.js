@@ -1,4 +1,4 @@
-/* Adelko demo storefront: catalog, cart, checkout (simulated payments). */
+/* Adelko demo storefront: catalog, cart, checkout (simulation only, no real data or orders). */
 (function () {
   'use strict';
 
@@ -8,6 +8,15 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return n.toLocaleString('en-US'); };
+
+  /* Preset fictitious customers for the demo checkout. No real data is ever entered or sent. */
+  var PROFILES = [
+    { name: 'أحمد محمد عبد الله', phone: '0100 000 0001', addr: 'شارع الروضة، عمارة 5، الدور الثالث، بني سويف', notes: 'التوصيل بعد الساعة 5 مساءً' },
+    { name: 'سارة محمود حسن', phone: '0100 000 0002', addr: 'شارع صلاح سالم، برج النور، شقة 12، بني سويف', notes: '' },
+    { name: 'محمد علي إبراهيم', phone: '0100 000 0003', addr: 'شارع الجمهورية، عمارة 18، الدور الأول، بني سويف', notes: 'الاتصال قبل التوصيل بساعة' }
+  ];
+  var PAY_NAMES = { cod: 'الدفع عند الاستلام', vf: 'فودافون كاش', ip: 'انستاباي', card: 'بطاقة بنكية' };
+  var CARD_NAMES = { visa: 'Visa •••• 4242 (بطاقة تجريبية)', mc: 'Mastercard •••• 5555 (بطاقة تجريبية)' };
 
   var catalog = [];   // flat list: {uid, cat, name, price, old, image}
   var cart = {};      // uid -> qty
@@ -216,7 +225,30 @@
   function openCart() { $('drawer').classList.add('open'); $('overlay').classList.add('open'); }
   function closeCart() { $('drawer').classList.remove('open'); $('overlay').classList.remove('open'); }
 
-  /* ---------- checkout ---------- */
+  /* ---------- demo checkout (simulation only) ---------- */
+  function selectedProfile() {
+    var i = parseInt($('coProfile').value, 10) || 0;
+    return PROFILES[i] || PROFILES[0];
+  }
+
+  function renderProfileCard() {
+    var p = selectedProfile();
+    var rows = [['الاسم', p.name], ['الموبايل', p.phone]];
+    if (shipMethod === 'delivery') rows.push(['العنوان', p.addr]);
+    if (p.notes) rows.push(['ملاحظات', p.notes]);
+    rows.push(['', '(بيانات وهمية للعرض)']);
+    var box = $('profileCard');
+    box.innerHTML = '';
+    rows.forEach(function (pair) {
+      var d = document.createElement('div');
+      d.className = 'sitem';
+      var l = document.createElement('span'); l.textContent = pair[0];
+      var r = document.createElement('span'); r.textContent = pair[1];
+      d.appendChild(l); d.appendChild(r);
+      box.appendChild(d);
+    });
+  }
+
   function openCheckout() {
     if (!cartCount()) return;
     closeCart();
@@ -242,56 +274,26 @@
     $('st2').className = n >= 2 ? 'on' : '';
     $('st3').className = n >= 3 ? 'on' : '';
     $('coBack').hidden = n === 1;
-    $('coNext').textContent = n === 3 ? 'تأكيد الطلب' : 'متابعة';
-    $('addrWrap').style.display = shipMethod === 'delivery' ? '' : 'none';
+    $('coNext').textContent = n === 3 ? 'تأكيد الطلب التجريبي' : 'متابعة';
+    if (n === 1) renderProfileCard();
     if (n === 3) renderReview();
-    window.scrollTo(0, 0);
-    $('.modal-card') && 0;
-  }
-
-  function validPhone(v) { return /^01[0-9]{9}$/.test(v.replace(/[\s-]/g, '')); }
-
-  function validateStep1() {
-    var ok = true;
-    var name = $('coName').value.trim();
-    var phone = $('coPhone').value.trim();
-    var addr = $('coAddr').value.trim();
-    var e1 = '', e2 = '';
-    if (name.length < 3) { e1 = 'اكتب الاسم بالكامل.'; ok = false; }
-    else if (!validPhone(phone)) { e1 = 'اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).'; ok = false; }
-    if (shipMethod === 'delivery' && addr.length < 8) { e2 = 'اكتب العنوان بالتفصيل للتوصيل.'; ok = false; }
-    $('err1a').textContent = e1;
-    $('err1b').textContent = e2;
-    return ok;
   }
 
   function payMethod() {
     var r = document.querySelector('input[name="pay"]:checked');
     return r ? r.value : 'cod';
   }
-  var PAY_NAMES = { cod: 'الدفع عند الاستلام', vf: 'فودافون كاش', ip: 'انستاباي', card: 'بطاقة بنكية' };
+  function demoCard() {
+    var r = document.querySelector('input[name="demoCard"]:checked');
+    return r ? r.value : 'visa';
+  }
 
-  function validateStep2() {
+  function payDetailLine() {
     var m = payMethod();
-    var err = '';
-    if (m === 'vf') {
-      var w = $('vfWallet').value.trim();
-      if (!validPhone(w)) err = 'اكتب رقم المحفظة اللي حوّلت منها (11 رقم يبدأ بـ 01).';
-    } else if (m === 'ip') {
-      var r = $('ipRef').value.trim();
-      if (r.length < 6) err = 'اكتب رقم العملية المرجعي من تطبيق انستاباي.';
-    } else if (m === 'card') {
-      var num = $('ccNum').value.replace(/\s/g, '');
-      var nm = $('ccName').value.trim();
-      var ex = $('ccExp').value.trim();
-      var cv = $('ccCvv').value.trim();
-      if (!/^[0-9]{13,19}$/.test(num)) err = 'رقم البطاقة غير مكتمل.';
-      else if (nm.length < 3) err = 'اكتب الاسم على البطاقة.';
-      else if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(ex)) err = 'تاريخ الانتهاء بصيغة MM/YY.';
-      else if (!/^[0-9]{3,4}$/.test(cv)) err = 'اكتب رمز CVV.';
-    }
-    $('err2').textContent = err;
-    return !err;
+    if (m === 'vf') return 'من المحفظة الوهمية 0100 000 0000';
+    if (m === 'ip') return 'الرقم المرجعي التجريبي IP-DEMO-0001';
+    if (m === 'card') return CARD_NAMES[demoCard()];
+    return '';
   }
 
   function renderReview() {
@@ -307,14 +309,17 @@
       d.appendChild(l); d.appendChild(r);
       box.appendChild(d);
     });
+    var p = selectedProfile();
     var rows = [
       ['المنتجات', 'ج.م ' + fmt(subTotal())],
       [shipMethod === 'delivery' ? 'التوصيل' : 'الاستلام', shipMethod === 'delivery' ? 'ج.م ' + fmt(DELIVERY_FEE) : 'من المعرض (مجانًا)'],
-      ['طريقة الدفع', PAY_NAMES[payMethod()]],
-      ['الاسم', $('coName').value.trim()],
-      ['الموبايل', $('coPhone').value.trim()]
+      ['طريقة الدفع', PAY_NAMES[payMethod()] + ' (وضع تجريبي)']
     ];
-    if (shipMethod === 'delivery') rows.push(['العنوان', $('coAddr').value.trim()]);
+    var pl = payDetailLine();
+    if (pl) rows.push(['تفاصيل الدفع', pl]);
+    rows.push(['الاسم', p.name]);
+    rows.push(['الموبايل', p.phone]);
+    if (shipMethod === 'delivery') rows.push(['العنوان', p.addr]);
     rows.forEach(function (pair) {
       var d = document.createElement('div');
       d.className = 'sitem';
@@ -331,10 +336,12 @@
     box.appendChild(t);
   }
 
+  /* Builds the order text locally and shows it as a preview. Nothing is sent anywhere. */
   function confirmOrder() {
-    var no = 'ADL-' + Date.now().toString(36).toUpperCase();
+    var no = 'ADL-DEMO-' + Date.now().toString(36).toUpperCase();
+    var p = selectedProfile();
     var m = payMethod();
-    var lines = ['طلب جديد رقم ' + no, ''];
+    var lines = ['طلب تجريبي رقم ' + no + ' (محاكاة — غير حقيقي)', ''];
     cartEntries().forEach(function (e) {
       lines.push('- ' + e.item.name + ' × ' + e.qty + ' = ' + fmt(e.item.price * e.qty) + ' ج.م');
     });
@@ -342,19 +349,18 @@
     lines.push('المنتجات: ' + fmt(subTotal()) + ' ج.م');
     lines.push(shipMethod === 'delivery' ? ('التوصيل: ' + DELIVERY_FEE + ' ج.م') : 'الاستلام من المعرض');
     lines.push('الإجمالي: ' + fmt(subTotal() + shipCost()) + ' ج.م');
-    lines.push('طريقة الدفع: ' + PAY_NAMES[m]);
-    if (m === 'vf') lines.push('محفظة العميل: ' + $('vfWallet').value.trim());
-    if (m === 'ip') lines.push('رقم عملية انستاباي: ' + $('ipRef').value.trim());
+    lines.push('طريقة الدفع: ' + PAY_NAMES[m] + ' (وضع تجريبي)');
+    var pl = payDetailLine();
+    if (pl) lines.push('تفاصيل الدفع: ' + pl);
     lines.push('');
-    lines.push('الاسم: ' + $('coName').value.trim());
-    lines.push('الموبايل: ' + $('coPhone').value.trim());
-    if (shipMethod === 'delivery') lines.push('العنوان: ' + $('coAddr').value.trim());
-    var notes = $('coNotes').value.trim();
-    if (notes) lines.push('ملاحظات: ' + notes);
+    lines.push('الاسم: ' + p.name + ' (وهمي)');
+    lines.push('الموبايل: ' + p.phone + ' (وهمي)');
+    if (shipMethod === 'delivery') lines.push('العنوان: ' + p.addr);
+    if (p.notes) lines.push('ملاحظات: ' + p.notes);
 
     lastOrder = { no: no, text: lines.join('\n') };
     $('orderNo').textContent = no;
-    $('doneWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lastOrder.text);
+    $('orderPreview').textContent = lastOrder.text;
     $('coFlow').hidden = true;
     $('coDone').hidden = false;
     cart = {};
@@ -362,25 +368,9 @@
     renderCart();
   }
 
-  /* ---------- card input formatting ---------- */
-  function bindCardInputs() {
-    $('ccNum').addEventListener('input', function () {
-      var v = this.value.replace(/\D/g, '').slice(0, 19);
-      this.value = v.replace(/(.{4})/g, '$1 ').trim();
-    });
-    $('ccExp').addEventListener('input', function () {
-      var v = this.value.replace(/\D/g, '').slice(0, 4);
-      this.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
-    });
-    $('ccCvv').addEventListener('input', function () {
-      this.value = this.value.replace(/\D/g, '').slice(0, 4);
-    });
-  }
-
   /* ---------- init ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     loadCart();
-    bindCardInputs();
 
     $('cartOpen').onclick = openCart;
     $('cartClose').onclick = closeCart;
@@ -388,12 +378,13 @@
     $('goCheckout').onclick = openCheckout;
 
     $('shipOpts').addEventListener('change', function (e) {
-      if (e.target.name === 'ship') { shipMethod = e.target.value; renderCart(); }
+      if (e.target.name === 'ship') { shipMethod = e.target.value; renderCart(); if (step === 1) renderProfileCard(); }
     });
+    $('coProfile').addEventListener('change', renderProfileCard);
 
     $('coNext').onclick = function () {
-      if (step === 1 && validateStep1()) showStep(2);
-      else if (step === 2 && validateStep2()) showStep(3);
+      if (step === 1) showStep(2);
+      else if (step === 2) showStep(3);
       else if (step === 3) confirmOrder();
     };
     $('coBack').onclick = function () { if (step > 1) showStep(step - 1); };
@@ -442,9 +433,6 @@
       addToCart(catalog[0].uid); addToCart(catalog[0].uid); addToCart(catalog[4].uid);
       if (h === '#__shot_cart') { openCart(); }
       if (h === '#__shot_pay' || h === '#__shot_review' || h === '#__shot_done') {
-        $('coName').value = 'أحمد محمد';
-        $('coPhone').value = '01012345678';
-        $('coAddr').value = 'شارع الروضة، عمارة 5، الدور الثالث';
         openCheckout();
         if (h === '#__shot_pay') showStep(2);
         if (h === '#__shot_review') showStep(3);
