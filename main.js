@@ -424,7 +424,7 @@
             name: i.name,
             price: i.price || 0,
             old: i.old || 0,
-            image: i.image
+            image: (d.images && d.images[i.image]) || i.image
           });
         });
       });
