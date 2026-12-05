@@ -118,10 +118,10 @@
   <div class="wrap">
     <h2>ليه عادلكو؟</h2>
     <div class="why">
-      <div><span class="num">1</span><h3>جودة مضمونة</h3><p>أجهزة أصلية من ماركات معروفة.</p></div>
-      <div><span class="num">2</span><h3>أسعار مناسبة</h3><p>أسعار واضحة تناسب كل الميزانيات.</p></div>
-      <div><span class="num">3</span><h3>ضمان حقيقي</h3><p>ضمان على الأجهزة، وبنفضل جنبك بعد الشراء.</p></div>
-      <div><span class="num">4</span><h3>مساعدة في الاختيار</h3><p>بنرشحلك الجهاز المناسب من غير ضغط.</p></div>
+      <div><span class="pnum">1</span><h3>جودة مضمونة</h3><p>أجهزة أصلية من ماركات معروفة.</p></div>
+      <div><span class="pnum">2</span><h3>أسعار مناسبة</h3><p>أسعار واضحة تناسب كل الميزانيات.</p></div>
+      <div><span class="pnum">3</span><h3>ضمان حقيقي</h3><p>ضمان على الأجهزة، وبنفضل جنبك بعد الشراء.</p></div>
+      <div><span class="pnum">4</span><h3>مساعدة في الاختيار</h3><p>بنرشحلك الجهاز المناسب من غير ضغط.</p></div>
     </div>
   </div>
 </section>
@@ -156,7 +156,7 @@
       <label>اسمك<input id="n" required></label>
       <label>الجهاز اللي بتدور عليه<input id="p" placeholder="مثال: غسالة 10 كيلو" required></label>
       <label>رسالتك (اختياري)<textarea id="m" rows="3"></textarea></label>
-      <button class="btn btn-wa" type="submit">ابعت على واتساب</button>
+      <button class="btn btn-wa" type="submit">ابعت الاستفسار على واتساب</button>
     </form>
   </div>
 </section>
@@ -171,7 +171,7 @@
       <span class="pay-chip">Visa</span>
       <span class="pay-chip">Mastercard</span>
     </div>
-    <p>نموذج تجريبي غير رسمي لموقع معرض عادلكو للأجهزة الكهربائية، بني سويف. لم يتم اعتماده من صاحب المعرض. كل عمليات الدفع في هذا النموذج محاكاة للعرض فقط ولا يتم خصم أي مبالغ.</p>
+    <p>نموذج تجريبي غير رسمي لموقع معرض عادلكو للأجهزة الكهربائية، بني سويف. لم يتم اعتماده من صاحب المعرض. كل عمليات الدفع والطلب في هذا النموذج محاكاة للعرض فقط: لا يتم خصم أي مبالغ ولا يتم إرسال أي طلبات حقيقية.</p>
   </div>
 </footer>
 
@@ -193,32 +193,31 @@
     <div class="trow"><span>المنتجات</span><span id="subTotal">0 ج.م</span></div>
     <div class="trow"><span>التوصيل</span><span id="shipCost">50 ج.م</span></div>
     <div class="trow total"><span>الإجمالي</span><span id="grandTotal">0 ج.م</span></div>
-    <button class="btn btn-primary" id="goCheckout" type="button">إتمام الطلب</button>
+    <button class="btn btn-primary" id="goCheckout" type="button">تجربة إتمام الطلب (وضع تجريبي)</button>
   </div>
 </aside>
 
-<!-- Checkout modal -->
-<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-label="إتمام الطلب">
+<!-- Checkout modal (demo simulation only) -->
+<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-label="إتمام الطلب - وضع تجريبي">
   <div class="modal-card">
     <div id="coFlow">
-      <h3>إتمام الطلب</h3>
+      <h3>إتمام الطلب <span class="demo-tag">وضع تجريبي — محاكاة</span></h3>
       <div class="steps"><span id="st1" class="on"></span><span id="st2"></span><span id="st3"></span></div>
 
-      <!-- Step 1: customer info -->
+      <!-- Step 1: preset fictitious customer -->
       <div id="step1" class="co-grid">
-        <div class="co-2">
-          <label>الاسم بالكامل<input id="coName" autocomplete="name"></label>
-          <label>رقم الموبايل<input id="coPhone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:left" autocomplete="tel"></label>
-        </div>
-        <div class="field-err" id="err1a"></div>
-        <div id="addrWrap">
-          <label style="display:grid;gap:5px;font-weight:700;font-size:.9rem">العنوان بالتفصيل<textarea id="coAddr" rows="2" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea></label>
-        </div>
-        <label>ملاحظات (اختياري)<input id="coNotes" placeholder="مثال: التوصيل بعد الساعة 5"></label>
-        <div class="field-err" id="err1b"></div>
+        <p class="demo-inline">البيانات دي وهمية وجاهزة للعرض فقط — مفيش أي بيانات حقيقية بتتكتب أو بتتبعت من هنا.</p>
+        <label>اختار العميل التجريبي
+          <select id="coProfile">
+            <option value="0">عميل تجريبي 1 — أحمد محمد عبد الله</option>
+            <option value="1">عميل تجريبي 2 — سارة محمود حسن</option>
+            <option value="2">عميل تجريبي 3 — محمد علي إبراهيم</option>
+          </select>
+        </label>
+        <div class="summary-box" id="profileCard"></div>
       </div>
 
-      <!-- Step 2: payment method -->
+      <!-- Step 2: payment method (demo selectors only) -->
       <div id="step2" hidden>
         <div class="pay-methods">
           <label class="pm">
@@ -234,12 +233,9 @@
             <span class="pm-ic" style="background:#e60000">VF</span>
             <div style="flex:1">
               <h4>فودافون كاش<span class="demo-tag">وضع تجريبي</span></h4>
-              <p>حوّل قيمة الطلب على محفظة المعرض، واكتب رقم المحفظة اللي حوّلت منها.</p>
+              <p>حوّل قيمة الطلب على محفظة المعرض، وسجّل رقم محفظتك.</p>
               <div class="pm-detail">
-                <div class="box">حوّل على الرقم: <span class="num">0100 000 0000</span> (رقم تجريبي للعرض)</div>
-                <div class="card-form">
-                  <input id="vfWallet" inputmode="tel" placeholder="رقم محفظتك اللي حوّلت منها (01xxxxxxxxx)">
-                </div>
+                <div class="box">في النسخة الحقيقية هيتم التحويل على رقم محفظة المعرض.<br>المحفظة المسجلة في المحاكاة: <span class="pnum">0100 000 0000</span> (رقم وهمي)</div>
               </div>
             </div>
           </label>
@@ -248,12 +244,9 @@
             <span class="pm-ic" style="background:#7c3aed">IP</span>
             <div style="flex:1">
               <h4>انستاباي<span class="demo-tag">وضع تجريبي</span></h4>
-              <p>حوّل على عنوان انستاباي الخاص بالمعرض، واكتب رقم العملية المرجعي.</p>
+              <p>حوّل على عنوان انستاباي الخاص بالمعرض، وسجّل الرقم المرجعي.</p>
               <div class="pm-detail">
-                <div class="box">عنوان انستاباي: <span class="num">adelko@instapay</span> (تجريبي للعرض)</div>
-                <div class="card-form">
-                  <input id="ipRef" inputmode="numeric" placeholder="رقم العملية المرجعي">
-                </div>
+                <div class="box">عنوان انستاباي في المحاكاة: <span class="pnum">adelko-demo@instapay</span> (وهمي)<br>الرقم المرجعي التجريبي: <span class="pnum">IP-DEMO-0001</span></div>
               </div>
             </div>
           </label>
@@ -264,20 +257,15 @@
               <h4>بطاقة بنكية (Visa / Mastercard)<span class="demo-tag">وضع تجريبي</span></h4>
               <p>ادفع أونلاين بأمان ببطاقتك البنكية.</p>
               <div class="pm-detail">
-                <div class="card-form">
-                  <input id="ccNum" inputmode="numeric" placeholder="رقم البطاقة" maxlength="19" autocomplete="off">
-                  <input id="ccName" placeholder="الاسم على البطاقة" autocomplete="off">
-                  <div class="co-2">
-                    <input id="ccExp" inputmode="numeric" placeholder="MM/YY" maxlength="5" autocomplete="off">
-                    <input id="ccCvv" inputmode="numeric" placeholder="CVV" maxlength="4" autocomplete="off">
-                  </div>
+                <div class="demo-cards">
+                  <label><input type="radio" name="demoCard" value="visa" checked> <span class="pnum">Visa •••• 4242</span> (بطاقة تجريبية)</label>
+                  <label><input type="radio" name="demoCard" value="mc"> <span class="pnum">Mastercard •••• 5555</span> (بطاقة تجريبية)</label>
                 </div>
-                <p style="margin:8px 0 0;font-size:.8rem;color:#92400e;font-weight:600">محاكاة للعرض فقط: لا يتم إرسال أو خصم أي مبلغ من البطاقة.</p>
+                <p style="margin:8px 0 0;font-size:.8rem;color:#92400e;font-weight:600">محاكاة للعرض فقط: لا يتم إدخال أو إرسال أو خصم أي بيانات بطاقة حقيقية.</p>
               </div>
             </div>
           </label>
         </div>
-        <div class="field-err" id="err2"></div>
       </div>
 
       <!-- Step 3: review -->
@@ -293,17 +281,20 @@
       </div>
     </div>
 
-    <!-- Confirmation -->
+    <!-- Confirmation (simulation) -->
     <div id="coDone" hidden>
       <div class="done-hero">
         <span class="check"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-        <h4>تم استلام طلبك بنجاح</h4>
-        <p style="margin:0;color:var(--mut)">رقم الطلب الخاص بيك:</p>
+        <h4>تمت المحاكاة بنجاح <span class="demo-tag">وضع تجريبي</span></h4>
+        <p style="margin:0;color:var(--mut)">رقم الطلب التجريبي:</p>
         <div class="order-no" id="orderNo"></div>
-        <p style="color:var(--mut);font-size:.92rem">هنتواصل معاك لتأكيد الطلب والتوصيل. تقدر كمان تبعت تفاصيل الطلب على واتساب دلوقتي.</p>
+        <p style="color:#92400e;font-weight:700;font-size:.95rem;background:#fef3c7;border:1px solid #f3dfa0;border-radius:10px;padding:8px 14px">دي محاكاة كاملة: الطلب ده مش حقيقي، ولم يتم إرساله للمعرض أو لأي جهة.</p>
+        <div class="preview-wrap">
+          <p class="preview-label">معاينة محلية لنص الطلب (للعرض فقط — لا يتم إرسالها):</p>
+          <pre class="order-preview" id="orderPreview" dir="rtl"></pre>
+        </div>
         <div class="done-actions">
-          <a class="btn btn-wa" id="doneWa" href="#" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>
-          <button class="btn btn-ghost" id="doneClose" type="button">متابعة التسوق</button>
+          <button class="btn btn-primary" id="doneClose" type="button">متابعة التسوق</button>
         </div>
       </div>
     </div>
